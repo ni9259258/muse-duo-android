@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MuseDuo</string>
+    <string name="empty_title">还没有账号</string>
+    <string name="empty_body">添加你的第一个 Muse 账号开始使用。每个账号单独保持登录，用底部账号栏一键切换。应用不预置任何账号，账号数据除了发往 Muse 官方服务器外不离开这台手机。</string>
+    <string name="add_account">添加账号</string>
+    <string name="account_name_hint">账号名称（如：工作、个人）</string>
+    <string name="account_default_name">账号 %1$d</string>
+    <string name="cancel">取消</string>
+    <string name="ok">确定</string>
+    <string name="rename">改名</string>
+    <string name="change_color">换颜色</string>
+    <string name="move_left">左移</string>
+    <string name="move_right">右移</string>
+    <string name="delete_account">删除账号</string>
+    <string name="delete_confirm_title">删除「%1$s」？</string>
+    <string name="delete_confirm_body">这会把该账号从 MuseDuo 移除，并清除它在这台手机上的登录数据。Muse 账号本身不会被删除。</string>
+    <string name="delete">删除</string>
+    <string name="isolation_unavailable">⚠ 这台手机的 WebView 不支持每账号隔离（MULTI_PROFILE），多个账号会共用一个登录状态，切换可能串号。更新 Android System WebView 可能解决。</string>
+    <string name="download_started">已开始下载</string>
+    <string name="download_failed">下载失败</string>
+    <string name="open_external_failed">没有应用能打开这个链接</string>
+    <string name="mic_denied">麦克风权限被拒绝，语音输入将不可用。</string>
+    <string name="add">＋</string>
+</resources>

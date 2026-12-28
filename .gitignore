@@ -1,0 +1,21 @@
+*.iml
+.gradle/
+local.properties
+/build
+/app/build
+captures/
+.externalNativeBuild/
+.cxx/
+*.keystore
+*.jks
+keystore.properties
+.DS_Store
+*.apk
+SHA256SUMS.txt
+BUILD-REPORT.md
+# Decoded from *.b64 by scripts/decode-assets.* (stored as base64 text)
+assets/logo.png
+assets/icon-preview.png
+app/src/main/res/drawable/*.png
+app/src/main/res/mipmap-*/*.png
+gradle/wrapper/gradle-wrapper.jar

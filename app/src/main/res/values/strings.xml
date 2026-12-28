@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MuseDuo</string>
+    <string name="empty_title">No accounts yet</string>
+    <string name="empty_body">Add your first Muse account to get started. Each account you add stays signed in separately, and you switch between them with the bar at the bottom. Nothing is preconfigured and no account data leaves this phone except to Muse\'s own servers.</string>
+    <string name="add_account">Add account</string>
+    <string name="account_name_hint">Account name (e.g. Work, Personal)</string>
+    <string name="account_default_name">Account %1$d</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="rename">Rename</string>
+    <string name="change_color">Change color</string>
+    <string name="move_left">Move left</string>
+    <string name="move_right">Move right</string>
+    <string name="delete_account">Delete account</string>
+    <string name="delete_confirm_title">Delete "%1$s"?</string>
+    <string name="delete_confirm_body">This removes the account from MuseDuo and clears its sign-in data on this phone. The Muse account itself is not deleted.</string>
+    <string name="delete">Delete</string>
+    <string name="isolation_unavailable">⚠ This phone\'s WebView does not support per-account isolation (MULTI_PROFILE). Accounts will share one sign-in, so switching may not keep them separate. Updating Android System WebView may fix this.</string>
+    <string name="download_started">Download started</string>
+    <string name="download_failed">Download failed</string>
+    <string name="open_external_failed">No app can open this link</string>
+    <string name="mic_denied">Microphone permission denied; voice input will not work.</string>
+    <string name="add">＋</string>
+</resources>
