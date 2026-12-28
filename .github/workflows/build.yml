@@ -27,7 +27,9 @@ jobs:
         run: sh scripts/decode-assets.sh
 
       - name: Unit tests
-        run: ./gradlew testDebugUnitTest
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest
 
       - name: Build APK (release-signed if secrets exist, else debug-signed)
         env:
