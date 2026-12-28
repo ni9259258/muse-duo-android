@@ -1,0 +1,152 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Binary assets (icons/logo/Gradle wrapper jar) are stored in the
+      # repo as base64 text (*.b64) because the publishing route is
+      # text-only; decode them back to their real paths before building.
+      - name: Decode binary assets
+        run: sh scripts/decode-assets.sh
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest
+
+      - name: Build APK (release-signed if secrets exist, else debug-signed)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then VERSION="1.0.0"; fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            KEYSTORE_FILE="$RUNNER_TEMP/release.keystore" ./gradlew assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk "MuseDuo-Android-$VERSION.apk"
+          else
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "MuseDuo-Android-$VERSION.apk"
+          fi
+          sha256sum "MuseDuo-Android-$VERSION.apk" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MuseDuo-Android-${{ env.VERSION }}
+          path: |
+            MuseDuo-Android-*.apk
+            SHA256SUMS.txt
+
+      - name: Publish release (tags only)
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: MuseDuo for Android ${{ github.ref_name }}
+          files: |
+            MuseDuo-Android-*.apk
+            SHA256SUMS.txt
+            assets/logo.png
+            assets/icon-preview.png
+          body: |
+            ## MuseDuo for Android ${{ github.ref_name }} — multi-account Muse shell (unofficial)
+
+            Multiple Muse accounts signed in at once on your phone, each in
+            its own isolated WebView profile. Single screen, full-screen one
+            account, tap the bottom avatar bar to switch instantly — no
+            split-screen, no refresh, no re-login. Long-press an avatar to
+            rename, recolor, reorder, or delete (deleting clears that
+            account's sign-in data). Voice (microphone on request), file
+            uploads, and downloads work through the WebView. First launch
+            is empty: add and name your own accounts; nothing is preset.
+
+            **Unofficial** — not affiliated with Meta or Muse. Sign-in
+            happens only on muse.ai / official provider pages inside the
+            app; MuseDuo never sees or stores passwords. No telemetry.
+
+            ### Install (sideload APK)
+
+            1. Download `MuseDuo-Android-1.0.0.apk` and `SHA256SUMS.txt`
+               below and verify the checksum before installing.
+            2. Open the APK on your phone; Android will warn about
+               installing from an unknown source — allow it only for a
+               checksum-verified file from this release. Google Play
+               Protect may also warn.
+            3. This first build is **debug-signed** for sideloading. If a
+               future release switches to a formal release key, Android
+               will require uninstalling first (clearing sign-in data);
+               that will be called out in that release's notes.
+
+            ### Known limits
+
+            - Per-account isolation requires Android System WebView
+              multi-profile (`MULTI_PROFILE`) support; on devices without
+              it the app shows a warning instead of pretending isolation
+              exists.
+            - Push notifications are not guaranteed like the official app.
+            - Google sign-in inside WebViews can be restricted by Google
+              for some accounts; the app uses an honest WebView user agent
+              and does not spoof Chrome.
+            - Real-device verification of this first release is still in
+              progress — please report issues with your device/WebView
+              version.
+
+            Requires Android 8.0 (API 26) or newer.
+
+            ---
+
+            ## MuseDuo 安卓版 ${{ github.ref_name }} — Muse 多账号外壳（非官方）
+
+            手机上多个 Muse 账号同时登录，每个账号一个独立隔离的 WebView
+            Profile。单屏全屏显示一个账号，点底部头像栏立刻切换——不做
+            分屏、不刷新、不重登。长按头像可改名、换色、排序、删除
+            （删除会清掉该账号的登录数据）。语音（麦克风按需申请）、文件
+            上传、下载都可通过 WebView 使用。首次打开是空状态，自己添加
+            并命名账号，不预置任何账号。
+
+            **非官方**：与 Meta / Muse 无关。登录只发生在应用内的
+            muse.ai / 官方服务商页面，MuseDuo 不接触、不保存密码。
+            无遥测。
+
+            ### 安装（侧载 APK）
+
+            1. 下载下方 `MuseDuo-Android-1.0.0.apk` 和 `SHA256SUMS.txt`，
+               安装前先核对校验值。
+            2. 在手机上打开 APK，安卓会提示未知来源安装——只对校验值
+               核对无误、且来自本 Release 的文件放行。Google Play
+               保护也可能弹出警告。
+            3. 首版为 **debug 签名**侧载包。若后续版本换正式签名，
+               安卓会要求先卸载（会清登录数据），届时会在该版说明中
+               明确标注。
+
+            ### 已知限制
+
+            - 账号真隔离取决于手机系统 WebView 是否支持多 Profile
+              （`MULTI_PROFILE`）；不支持的机型应用会明确警告，不假装
+              隔离存在。
+            - 推送通知不保证与官方 App 一致。
+            - 部分账号的 Google 登录在 WebView 内可能被 Google 限制；
+              本应用使用诚实的 WebView UA，不伪装 Chrome 绕过检查。
+            - 首版真机验证仍在进行中——遇到问题请带上机型和 WebView
+              版本反馈。
+
+            需要 Android 8.0（API 26）或更新版本。
